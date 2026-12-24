@@ -1,5 +1,7 @@
 # TriageDesk
 
+[![tests](https://github.com/Aarti-panchal01/triagedesk/actions/workflows/ci.yml/badge.svg)](https://github.com/Aarti-panchal01/triagedesk/actions/workflows/ci.yml)
+
 **Case logging and semantic case retrieval for health helplines.**
 
 When a call comes in, the agent types the complaint and TriageDesk immediately shows resolved cases with a similar *meaning* and the protocol that fits. Keyword search fails on helplines because callers describe the same problem in different words ("baby is not kicking" vs "reduced fetal movement", "fits" vs "seizure"). TriageDesk keeps callers, cases, escalations and callbacks in PostgreSQL with strict integrity rules, and stores sentence embeddings of complaints and protocols in the same database through pgvector.

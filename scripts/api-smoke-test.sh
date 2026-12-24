@@ -3,10 +3,10 @@
 # Usage: DATABASE_URL=... bash scripts/api-smoke-test.sh      (reads .env if present)
 # Each line prints PASS/FAIL; the cases are documented in docs/TESTING.md.
 set -u
-[ -f .env ] && set -a && . ./.env && set +a
+[ -z "${DATABASE_URL:-}" ] && [ -f .env ] && set -a && . ./.env && set +a
 B=${BASE_URL:-http://localhost:3000}
 pass=0; fail=0
-q() { psql "$DATABASE_URL" -At -c "$1"; }
+q() { psql -At -c "$1" "$DATABASE_URL" | tr -d '\r'; }
 login() { curl -s -c "/tmp/td_$1.jar" -H 'Content-Type: application/json' -d "{\"email\":\"$2\",\"password\":\"Triage@123\"}" "$B/api/auth/login" >/dev/null; }
 req() { # who method path [json]
   if [ $# -ge 4 ]; then curl -s -X "$2" -b "/tmp/td_$1.jar" -H 'Content-Type: application/json' -d "$4" "$B$3"
