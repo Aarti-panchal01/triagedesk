@@ -1,5 +1,7 @@
 # TriageDesk
 
+[![tests](https://github.com/Aarti-panchal01/triagedesk/actions/workflows/ci.yml/badge.svg)](https://github.com/Aarti-panchal01/triagedesk/actions/workflows/ci.yml)
+
 **Case logging and semantic case retrieval for health helplines.**
 
 When a call comes in, the agent types the complaint and TriageDesk immediately shows resolved cases with a similar *meaning* and the protocol that fits. Keyword search fails on helplines because callers describe the same problem in different words ("baby is not kicking" vs "reduced fetal movement", "fits" vs "seizure"). TriageDesk keeps callers, cases, escalations and callbacks in PostgreSQL with strict integrity rules, and stores sentence embeddings of complaints and protocols in the same database through pgvector.
@@ -239,6 +241,23 @@ docs/
 - Never commit `.env`. Credentials are read from environment variables only.
 - `EMBEDDING_PROVIDER=hash` is an offline fallback for running without the model. Similarity quality is poor with it; use `local` (the default) for the demo. If you switch, run `npm run db:reembed`.
 - Complaints are typed in English. A multilingual embedding model for Kannada and Hindi is listed under future work in the design document.
+
+## The story
+
+**Why I built it.** While rebuilding a health helpline's software, I saw how much depends on finding the right past case quickly. Callers describe the same problem in different words, so keyword search misses it. This was my database course project, and I used it to try searching by meaning.
+
+**What I learned**
+
+- Rules in the database hold even when the app has a bug
+- One PostgreSQL database can do both the records and the search by meaning
+- Which index to use depends on the query, so measure it
+
+**With more time**
+
+- Search in Kannada and Hindi, not only English
+- Test the search with cases judged by helpline staff
+
+**Where it stands.** Finished as a course project. It isn't hosted. It runs on your own computer with the steps above, and all its data is made up.
 
 ## Licence
 

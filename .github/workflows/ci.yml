@@ -1,0 +1,31 @@
+name: tests
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  end-to-end:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_USER: triagedesk, POSTGRES_PASSWORD: triagedesk, POSTGRES_DB: triagedesk }
+        ports: ["5433:5432"]
+        options: --health-cmd "pg_isready -U triagedesk" --health-interval 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://triagedesk:triagedesk@localhost:5433/triagedesk
+      AUTH_SECRET: ci-only-secret-0123456789abcdef0123456789abcdef
+      EMBEDDING_PROVIDER: local
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm run db:reset
+      - name: Start the app and run the 30 end-to-end checks
+        run: |
+          npx next start &
+          for i in $(seq 30); do curl -sf -o /dev/null http://localhost:3000/login && break; sleep 1; done
+          bash scripts/api-smoke-test.sh
